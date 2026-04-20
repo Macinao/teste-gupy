@@ -1,0 +1,12 @@
+spring:
+  application:
+    name: teste
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+
+  datasource:
+    url: jdbc:postgresql://ep-plain-sea-acf3emjb-pooler.sa-east-1.aws.neon.tech/neondb
+    username: neondb_owner
+    password: npg_9VytCQxNzO7T

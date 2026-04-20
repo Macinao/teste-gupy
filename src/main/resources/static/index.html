@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Sistema de Funcionários</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+        }
+
+        button {
+            padding: 10px 15px;
+            margin: 5px;
+            cursor: pointer;
+        }
+
+        #pdfViewer {
+            margin-top: 20px;
+            width: 100%;
+            height: 600px;
+            border: 1px solid #ccc;
+        }
+
+        .descricao {
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+
+<h2>Painel de Ações</h2>
+
+<div class="descricao">
+    <p><b>Inserir Funcionários:</b> Adiciona os dados iniciais e gera PDF.</p>
+    <p><b>Deletar João:</b> Remove o funcionário João.</p>
+    <p><b>Aumentar Salários:</b> Aplica aumento de 10%.</p>
+    <p><b>Resetar:</b> Limpa os dados (não gera PDF).</p>
+
+    <p><b>Lista Completa:</b> Mostra todos os funcionários.</p>
+    <p><b>Agrupar por Função:</b> Agrupa por cargo.</p>
+    <p><b>Aniversariantes:</b> Funcionários de Outubro e Dezembro.</p>
+    <p><b>Mais Velho:</b> Exibe o funcionário mais velho.</p>
+    <p><b>Ordem Alfabética:</b> Ordena por nome.</p>
+    <p><b>Total Salários:</b> Soma todos salários.</p>
+    <p><b>Salários Mínimos:</b> Mostra quantos salários mínimos cada um ganha.</p>
+</div>
+
+<button onclick="executarAcao('inserir')">Inserir Funcionários</button>
+<button onclick="executarAcao('deletar')">Deletar João</button>
+<button onclick="executarAcao('aumento')">Aumentar Salários</button>
+<button onclick="executarAcao('resetar')">Resetar Dados</button>
+
+<br><br>
+
+<button onclick="executarAcao('imprimir')">Lista Completa</button>
+<button onclick="executarAcao('funcoes')">Agrupar por Função</button>
+<button onclick="executarAcao('aniversario')">Aniversariantes</button>
+<button onclick="executarAcao('maisVelho')">Mais Velho</button>
+<button onclick="executarAcao('ordem')">Ordem Alfabética</button>
+<button onclick="executarAcao('salarios')">Total Salários</button>
+<button onclick="executarAcao('salariosMinimo')">Salários Mínimos</button>
+
+<br><br>
+
+<iframe id="pdfViewer"></iframe>
+
+<script>
+
+    function executarAcao(acao) {
+
+        let url = "";
+        let metodo = "GET";
+        let retornaPdf = true;
+
+        switch (acao) {
+
+            case 'inserir':
+                url = '/api/v1/teste/inserir';
+                metodo = 'POST';
+                break;
+
+            case 'deletar':
+                url = '/api/v1/teste/deletar';
+                metodo = 'DELETE';
+                break;
+
+            case 'aumento':
+                url = '/api/v1/teste/aumeto';
+                metodo = 'PUT';
+                break;
+
+            case 'resetar':
+                url = '/api/v1/teste/resetar';
+                metodo = 'DELETE';
+                retornaPdf = false;
+                break;
+
+            case 'imprimir':
+                url = '/api/v1/teste/imprimir';
+                break;
+
+            case 'funcoes':
+                url = '/api/v1/teste/funcoes';
+                break;
+
+            case 'aniversario':
+                url = '/api/v1/teste/aniversario';
+                break;
+
+            case 'maisVelho':
+                url = '/api/v1/teste/mais-velho';
+                break;
+
+            case 'ordem':
+                url = '/api/v1/teste/ordem-alfabetica';
+                break;
+
+            case 'salarios':
+                url = '/api/v1/teste/salarios';
+                break;
+
+            case 'salariosMinimo':
+                url = '/api/v1/teste/salarios-minimo';
+                break;
+        }
+
+        fetch(url, { method: metodo })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error("Erro na requisição");
+                }
+
+                if (!retornaPdf) {
+                    return null;
+                }
+
+                return response.blob();
+            })
+            .then(data => {
+
+                if (!retornaPdf) {
+                    alert("Dados resetados com sucesso!");
+                    document.getElementById('pdfViewer').src = "";
+                    return;
+                }
+
+                const pdfUrl = URL.createObjectURL(data);
+                document.getElementById('pdfViewer').src = pdfUrl;
+
+            })
+            .catch(error => console.error('Erro:', error));
+    }
+
+</script>
+
+</body>
+</html>
